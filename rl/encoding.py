@@ -1,5 +1,7 @@
 import torch
 
+PROMOTIONS = ("Q", "R", "B", "N")
+ACTION_SIZE = 64 * 64 * len(PROMOTIONS)
 PIECES = (
     "wP", "wN", "wB", "wR", "wQ", "wK",
     "bP", "bN", "bB", "bR", "bQ", "bK",
@@ -78,4 +80,16 @@ def encode_observation(game_state):
             clock_plane
         ),
         dim=0,
+    )
+
+def encode_action(action):
+    origin, target, promotion = action
+
+    origin_index = origin[0] * 8 + origin[1]
+    target_index = target[0] * 8 + target[1]
+    promotion_index = PROMOTIONS.index(promotion)
+
+    return (
+        (origin_index * 64 + target_index) * len(PROMOTIONS)
+        + promotion_index
     )
