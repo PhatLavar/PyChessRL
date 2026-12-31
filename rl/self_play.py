@@ -1,5 +1,5 @@
 from rl.rl_environment import ChessEnvironment
-from rl.random_agent import RandomAgent
+from rl.policy_agent import PolicyAgent
 from rl.encoding import encode_observation
 
 
@@ -8,8 +8,8 @@ def play_game(max_plies=256):
         raise ValueError("max_plies must be at least 1.")
 
     env = ChessEnvironment()
-    white_agent = RandomAgent()
-    black_agent = RandomAgent()
+    white_agent = PolicyAgent()
+    black_agent = PolicyAgent()
 
     plies = 0
     trajectory = []
@@ -24,7 +24,7 @@ def play_game(max_plies=256):
 
         observation = encode_observation(env.game_state)
         legal_actions = env.legal_actions()
-        action = agent.choose_action(legal_actions)
+        action = agent.choose_action(observation, legal_actions)
 
         board_before = tuple(
             tuple(row)
