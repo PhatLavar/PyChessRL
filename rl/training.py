@@ -1,6 +1,6 @@
 from rl.policy_agent import PolicyAgent
 from rl.self_play import train_game
-from rl.run_record import create_run_folder
+from rl.run_records import create_run_folder
 
 
 def tournament_points(result):
