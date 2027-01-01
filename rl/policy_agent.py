@@ -31,3 +31,30 @@ class PolicyAgent:
             chosen_index = distribution.sample().item()
 
         return legal_actions[chosen_index]
+
+    def policy_loss(self, decisions, reward):
+        if reward is None:
+            raise ValueError("A terminal reward is required.")
+
+        if not decisions or reward == 0:
+            return None
+
+        losses = []
+
+        for decision in decisions:
+            legal_actions = decision["legal_actions"]
+
+            distribution = self.action_distribution(
+                decision["observation"],
+                legal_actions,
+            )
+
+            chosen_index = legal_actions.index(decision["action"])
+
+            log_probability = distribution.log_prob(
+                torch.tensor(chosen_index, dtype=torch.long)
+            )
+
+            losses.append(-reward * log_probability)
+
+        return torch.stack(losses).sum()
