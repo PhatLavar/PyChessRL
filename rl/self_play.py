@@ -30,13 +30,28 @@ def play_game(white_agent, black_agent, max_plies=256, on_move=None):
 
         origin, target, promotion = action
         env.step(origin, target, promotion)
+
+        board_after = tuple(
+            tuple(row)
+            for row in env.game_state.board.board
+        )
+
+        if env.game_state.game_over:
+            next_player = None
+        elif env.game_state.white_to_move:
+            next_player = "white"
+        else:
+            next_player = "black"
         
         decision = {
             "player": player,
             "observation": observation,
             "board_before": board_before,
+            "board_after": board_after,
             "legal_actions": legal_actions,
             "action": action,
+            "next_player": next_player,
+            "game_over": env.game_state.game_over,
         }
 
         trajectory.append(decision)

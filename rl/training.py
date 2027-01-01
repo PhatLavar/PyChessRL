@@ -92,14 +92,29 @@ def run_training(
             else:
                 agent_name = black_name
 
+            next_player = decision["next_player"]
+
+            if next_player == "white":
+                next_agent = white_name
+            elif next_player == "black":
+                next_agent = black_name
+            else:
+                next_agent = None
+
             report({
                 "event": "move",
                 "game": game_number,
                 "ply": ply,
+                "white": white_name,
+                "black": black_name,
                 "agent": agent_name,
                 "player": player,
                 "board_before": decision["board_before"],
+                "board_after": decision["board_after"],
                 "action": decision["action"],
+                "next_player": next_player,
+                "next_agent": next_agent,
+                "game_over": decision["game_over"],
                 "scores": scores.copy(),
             })
 
