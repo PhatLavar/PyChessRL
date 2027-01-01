@@ -13,9 +13,11 @@ def tournament_points(result):
 
     return {"white": 0.5, "black": 0.5}
 
-def run_training(num_games=10, max_plies=256):
+def run_training(num_games=1000, max_plies=256, target_score=100):
     if num_games < 1:
         raise ValueError("num_games must be at least 1.")
+    if target_score <= 0:
+        raise ValueError("target_score must be greater than zero.")
 
     agents = {
         "A": PolicyAgent(),
@@ -24,7 +26,9 @@ def run_training(num_games=10, max_plies=256):
 
     updates = {"A": 0, "B": 0}
     scores = {"A": 0.0, "B": 0.0}
+    
     games = []
+    stop_reason = "game_limit"
 
     for game_number in range(1, num_games + 1):
         if game_number % 2 == 1:
@@ -72,13 +76,24 @@ def run_training(num_games=10, max_plies=256):
             f"| Updates A/B: {updates['A']}/{updates['B']}"
         )
 
+        if max(scores.values()) >= target_score:
+            stop_reason = "target_reached"
+            break
+
     return {
         "agents": agents,
         "games": games,
         "updates": updates,
         "scores": scores,
+        "stop_reason": stop_reason,
+        "target_score": target_score,
     }
 
 
 if __name__ == "__main__":
-    run_training()
+    run = run_training()
+
+    print("Run ended:", run["stop_reason"])
+    print("Games played:", len(run["games"]))
+    print("Final scores:", run["scores"])
+    print("Learning updates:", run["updates"])
