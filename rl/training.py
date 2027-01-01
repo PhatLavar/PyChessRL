@@ -1,6 +1,6 @@
 from rl.policy_agent import PolicyAgent
 from rl.self_play import train_game
-from rl.run_records import create_run_folder, append_event
+from rl.run_records import create_run_folder, append_event, save_summary
 
 
 def tournament_points(result):
@@ -80,6 +80,7 @@ def run_training(num_games=1000, max_plies=256, target_score=100):
             on_move=record_move
         )
 
+        scores_before = scores.copy()
         points = tournament_points(result)
 
         points_by_agent = {
@@ -101,11 +102,36 @@ def run_training(num_games=1000, max_plies=256, target_score=100):
             "white": white_name,
             "black": black_name,
             "plies": result["plies"],
+            "terminated": result["terminated"],
+            "truncated": result["truncated"],
             "reason": result["reason"],
+            "winner": result["winner"],
             "rewards": result["rewards"],
             "losses": result["losses"],
             "points": points_by_agent,
+            "scores_before": scores_before,
             "scores": scores.copy(),
+        })
+
+        game_event = games[-1].copy()
+        game_event["event"] = "game_end"
+        game_event["updates"] = updates.copy()
+
+        append_event(run_folder, game_event)
+
+        summary = {
+            "games_played": len(games),
+            "scores": scores.copy(),
+            "updates": updates.copy(),
+            "stop_reason": stop_reason,
+            "target_score": target_score,
+        }
+
+        save_summary(run_folder, summary)
+
+        append_event(run_folder, {
+            "event": "run_end",
+            "summary": summary,
         })
 
         print(

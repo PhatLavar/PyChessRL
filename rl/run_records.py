@@ -24,3 +24,11 @@ def append_event(run_folder, event):
 
     with event_path.open("a", encoding="utf-8") as file:
         file.write(json.dumps(event) + "\n")
+
+def save_summary(run_folder, summary):
+    summary_path = Path(run_folder) / "summary.json"
+
+    summary_path.write_text(
+        json.dumps(summary, indent=2),
+        encoding="utf-8",
+    )
