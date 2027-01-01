@@ -7,6 +7,10 @@ from rl.policy_network import PolicyNetwork
 class PolicyAgent:
     def __init__(self):
         self.policy = PolicyNetwork()
+        self.optimizer = torch.optim.Adam(
+            self.policy.parameters(),
+            lr=0.0003,
+        )
 
     def action_distribution(self, observation, legal_actions):
         if not legal_actions:
@@ -58,3 +62,20 @@ class PolicyAgent:
             losses.append(-reward * log_probability)
 
         return torch.stack(losses).sum()
+
+    def learn(self, decisions, reward):
+        loss = self.policy_loss(decisions, reward)
+        
+        if loss is None:
+            return None
+
+        self.optimizer.zero_grad()
+        loss.backward()
+
+        torch.nn.utils.clip_grad_norm_(
+            self.policy.parameters(),
+            max_norm=1.0,
+        )
+
+        self.optimizer.step()
+        return loss.item()
