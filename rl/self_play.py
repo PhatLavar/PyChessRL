@@ -90,7 +90,7 @@ if __name__ == "__main__":
     agent_a = PolicyAgent()
     agent_b = PolicyAgent()
 
-    result = play_game(agent_a, agent_b)
+    result = train_game(agent_a, agent_b)
 
     print("Plies:", result["plies"])
     print("Reason:", result["reason"])
