@@ -92,3 +92,13 @@ class PolicyAgent:
 
         torch.save(checkpoint, temporary_path)
         temporary_path.replace(path)
+
+    def load(self, path):
+        checkpoint = torch.load(
+            Path(path),
+            map_location="cpu",
+            weights_only=True,
+        )
+
+        self.policy.load_state_dict(checkpoint["policy"])
+        self.optimizer.load_state_dict(checkpoint["optimizer"])
