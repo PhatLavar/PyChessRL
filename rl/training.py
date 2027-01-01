@@ -84,6 +84,27 @@ def run_training(
         else:
             white_name, black_name = "B", "A"
 
+        def record_game_start(snapshot):
+            next_player = snapshot["next_player"]
+
+            if next_player == "white":
+                next_agent = white_name
+            else:
+                next_agent = black_name
+
+            report({
+                "event": "game_start",
+                "game": game_number,
+                "ply": 0,
+                "white": white_name,
+                "black": black_name,
+                "board": snapshot["board"],
+                "next_player": next_player,
+                "next_agent": next_agent,
+                "scores": scores.copy(),
+                "updates": updates.copy(),
+            })
+
         def record_move(decision, ply):
             player = decision["player"]
 
@@ -122,7 +143,8 @@ def run_training(
             white_agent=agents[white_name],
             black_agent=agents[black_name],
             max_plies=max_plies,
-            on_move=record_move
+            on_move=record_move,
+            on_game_start=record_game_start,
         )
 
         scores_before = scores.copy()

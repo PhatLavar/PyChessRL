@@ -3,13 +3,34 @@ from rl.policy_agent import PolicyAgent
 from rl.encoding import encode_observation
 
 
-def play_game(white_agent, black_agent, max_plies=256, on_move=None):
+def play_game(
+    white_agent,
+    black_agent,
+    max_plies=256,
+    on_move=None,
+    on_game_start=None,
+):
     if max_plies < 1:
         raise ValueError("max_plies must be at least 1.")
 
     env = ChessEnvironment()
     plies = 0
     trajectory = []
+
+    if on_game_start is not None:
+        snapshot = {
+            "board": tuple(
+                tuple(row)
+                for row in env.game_state.board.board
+            ),
+            "next_player": (
+                "white"
+                if env.game_state.white_to_move
+                else "black"
+            ),
+        }
+
+        on_game_start(snapshot)
 
     while not env.game_state.game_over and plies < max_plies:
         if env.game_state.white_to_move:
@@ -70,7 +91,13 @@ def play_game(white_agent, black_agent, max_plies=256, on_move=None):
         "trajectory": trajectory,
     }
 
-def train_game(white_agent, black_agent, max_plies=256, on_move=None):
+def train_game(
+    white_agent,
+    black_agent,
+    max_plies=256,
+    on_move=None,
+    on_game_start=None,
+):
     if white_agent is black_agent:
         raise ValueError("Use two separate agents for training.")
 
@@ -79,6 +106,7 @@ def train_game(white_agent, black_agent, max_plies=256, on_move=None):
         black_agent,
         max_plies=max_plies,
         on_move=on_move,
+        on_game_start=on_game_start,
     )
     result["losses"] = {
         "white": None,
