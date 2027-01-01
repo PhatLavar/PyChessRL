@@ -52,6 +52,40 @@ def play_game(white_agent, black_agent, max_plies=256):
         "trajectory": trajectory,
     }
 
+def train_game(white_agent, black_agent, max_plies=256):
+    if white_agent is black_agent:
+        raise ValueError("Use two separate agents for training.")
+
+    result = play_game(white_agent, black_agent, max_plies)
+    result["losses"] = {
+        "white": None,
+        "black": None,
+    }
+
+    if not result["terminated"]:
+        return result
+
+    agents = {
+        "white": white_agent,
+        "black": black_agent,
+    }
+
+    for player, agent in agents.items():
+        decisions = [
+            decision
+            for decision in result["trajectory"]
+            if decision["player"] == player
+        ]
+
+        reward = result["rewards"][player]
+
+        result["losses"][player] = agent.learn(
+            decisions,
+            reward,
+        )
+
+    return result
+
 if __name__ == "__main__":
     agent_a = PolicyAgent()
     agent_b = PolicyAgent()
@@ -61,3 +95,5 @@ if __name__ == "__main__":
     print("Plies:", result["plies"])
     print("Reason:", result["reason"])
     print("Winner:", result["winner"])
+    print("Rewards:", result["rewards"])
+    print("Losses:", result["losses"])
