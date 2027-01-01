@@ -2,6 +2,17 @@ from rl.policy_agent import PolicyAgent
 from rl.self_play import train_game
 
 
+def tournament_points(result):
+    if not result["terminated"]:
+        return {"white": 0.0, "black": 0.0}
+    
+    if result["winner"] == "WHITE WINS!":
+        return {"white": 1.0, "black": 0.0}
+    if result["winner"] == "BLACK WINS!":
+        return {"white": 0.0, "black": 1.0}
+
+    return {"white": 0.5, "black": 0.5}
+
 def run_training(num_games=10, max_plies=256):
     if num_games < 1:
         raise ValueError("num_games must be at least 1.")
@@ -12,6 +23,7 @@ def run_training(num_games=10, max_plies=256):
     }
 
     updates = {"A": 0, "B": 0}
+    scores = {"A": 0.0, "B": 0.0}
     games = []
 
     for game_number in range(1, num_games + 1):
@@ -25,6 +37,16 @@ def run_training(num_games=10, max_plies=256):
             black_agent=agents[black_name],
             max_plies=max_plies,
         )
+
+        points = tournament_points(result)
+
+        points_by_agent = {
+            white_name: points["white"],
+            black_name: points["black"],
+        }
+
+        for name, earned_points in points_by_agent.items():
+            scores[name] += earned_points
 
         if result["losses"]["white"] is not None:
             updates[white_name] += 1
@@ -40,10 +62,13 @@ def run_training(num_games=10, max_plies=256):
             "reason": result["reason"],
             "rewards": result["rewards"],
             "losses": result["losses"],
+            "points": points_by_agent,
+            "scores": scores.copy(),
         })
 
         print(
             f"Game {game_number}: {result['reason']} "
+            f"| Scores A/B: {scores['A']}/{scores['B']} "
             f"| Updates A/B: {updates['A']}/{updates['B']}"
         )
 
@@ -51,6 +76,7 @@ def run_training(num_games=10, max_plies=256):
         "agents": agents,
         "games": games,
         "updates": updates,
+        "scores": scores,
     }
 
 
