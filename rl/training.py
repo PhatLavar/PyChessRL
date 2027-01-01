@@ -1,6 +1,6 @@
 from rl.policy_agent import PolicyAgent
 from rl.self_play import train_game
-from rl.run_records import create_run_folder
+from rl.run_records import create_run_folder, append_event
 
 
 def tournament_points(result):
@@ -42,16 +42,42 @@ def run_training(num_games=1000, max_plies=256, target_score=100):
     games = []
     stop_reason = "game_limit"
 
+    append_event(run_folder, {
+        "event": "run_start",
+        "scores": scores.copy(),
+        "settings": settings,
+    })
+
     for game_number in range(1, num_games + 1):
         if game_number % 2 == 1:
             white_name, black_name = "A", "B"
         else:
             white_name, black_name = "B", "A"
 
+        def record_move(decision, ply):
+            player = decision["player"]
+
+            if player == "white":
+                agent_name = white_name
+            else:
+                agent_name = black_name
+
+            append_event(run_folder, {
+                "event": "move",
+                "game": game_number,
+                "ply": ply,
+                "agent": agent_name,
+                "player": player,
+                "board_before": decision["board_before"],
+                "action": decision["action"],
+                "scores": scores.copy(),
+            })
+
         result = train_game(
             white_agent=agents[white_name],
             black_agent=agents[black_name],
             max_plies=max_plies,
+            on_move=record_move
         )
 
         points = tournament_points(result)

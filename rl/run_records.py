@@ -18,3 +18,9 @@ def create_run_folder(settings):
     )
 
     return run_folder
+
+def append_event(run_folder, event):
+    event_path = Path(run_folder) / "events.jsonl"
+
+    with event_path.open("a", encoding="utf-8") as file:
+        file.write(json.dumps(event) + "\n")

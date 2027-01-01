@@ -3,7 +3,7 @@ from rl.policy_agent import PolicyAgent
 from rl.encoding import encode_observation
 
 
-def play_game(white_agent, black_agent, max_plies=256):
+def play_game(white_agent, black_agent, max_plies=256, on_move=None):
     if max_plies < 1:
         raise ValueError("max_plies must be at least 1.")
 
@@ -42,6 +42,9 @@ def play_game(white_agent, black_agent, max_plies=256):
         trajectory.append(decision)
         plies += 1
 
+        if on_move is not None:
+            on_move(decision, plies)
+
     return {
         "plies": plies,
         "terminated": env.game_state.game_over,
@@ -52,11 +55,16 @@ def play_game(white_agent, black_agent, max_plies=256):
         "trajectory": trajectory,
     }
 
-def train_game(white_agent, black_agent, max_plies=256):
+def train_game(white_agent, black_agent, max_plies=256, on_move=None):
     if white_agent is black_agent:
         raise ValueError("Use two separate agents for training.")
 
-    result = play_game(white_agent, black_agent, max_plies)
+    result = play_game(
+        white_agent,
+        black_agent,
+        max_plies=max_plies,
+        on_move=on_move,
+    )
     result["losses"] = {
         "white": None,
         "black": None,
