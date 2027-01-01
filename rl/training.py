@@ -1,4 +1,5 @@
 from pathlib import Path
+from copy import deepcopy
 from rl.policy_agent import PolicyAgent
 from rl.self_play import train_game
 from rl.run_records import create_run_folder, append_event, save_summary
@@ -15,7 +16,13 @@ def tournament_points(result):
 
     return {"white": 0.5, "black": 0.5}
 
-def run_training(num_games=1000, max_plies=256, target_score=100, source_run=None):
+def run_training(
+        num_games=1000,
+        max_plies=256,
+        target_score=100,
+        source_run=None,
+        on_progress=None,
+    ):
     if num_games < 1:
         raise ValueError("num_games must be at least 1.")
     if target_score <= 0:
@@ -29,7 +36,7 @@ def run_training(num_games=1000, max_plies=256, target_score=100, source_run=Non
     }
 
     source_folder = None
-    
+
     if source_run is not None:
         source_folder = Path(source_run).resolve()
 
@@ -50,6 +57,12 @@ def run_training(num_games=1000, max_plies=256, target_score=100, source_run=Non
     run_folder = create_run_folder(settings)
     print("Saving run to:", run_folder)
 
+    def report(event):
+        append_event(run_folder, event)
+
+        if on_progress is not None:
+            on_progress(deepcopy(event))
+
     for name, agent in agents.items():
         agent.save(run_folder / f"agent_{name}.pt")
 
@@ -59,7 +72,7 @@ def run_training(num_games=1000, max_plies=256, target_score=100, source_run=Non
     games = []
     stop_reason = "game_limit"
 
-    append_event(run_folder, {
+    report({
         "event": "run_start",
         "scores": scores.copy(),
         "settings": settings,
@@ -79,7 +92,7 @@ def run_training(num_games=1000, max_plies=256, target_score=100, source_run=Non
             else:
                 agent_name = black_name
 
-            append_event(run_folder, {
+            report({
                 "event": "move",
                 "game": game_number,
                 "ply": ply,
@@ -134,7 +147,7 @@ def run_training(num_games=1000, max_plies=256, target_score=100, source_run=Non
         game_event["event"] = "game_end"
         game_event["updates"] = updates.copy()
 
-        append_event(run_folder, game_event)
+        report(game_event)
 
         for name, agent in agents.items():
             agent.save(run_folder / f"agent_{name}.pt")
@@ -159,7 +172,7 @@ def run_training(num_games=1000, max_plies=256, target_score=100, source_run=Non
 
     save_summary(run_folder, summary)
 
-    append_event(run_folder, {
+    report({
         "event": "run_end",
         "summary": summary,
     })
