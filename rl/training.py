@@ -1,3 +1,4 @@
+from pathlib import Path
 from rl.policy_agent import PolicyAgent
 from rl.self_play import train_game
 from rl.run_records import create_run_folder, append_event, save_summary
@@ -14,7 +15,7 @@ def tournament_points(result):
 
     return {"white": 0.5, "black": 0.5}
 
-def run_training(num_games=1000, max_plies=256, target_score=100):
+def run_training(num_games=1000, max_plies=256, target_score=100, source_run=None):
     if num_games < 1:
         raise ValueError("num_games must be at least 1.")
     if target_score <= 0:
@@ -22,19 +23,32 @@ def run_training(num_games=1000, max_plies=256, target_score=100):
     if max_plies < 1:
         raise ValueError("max_plies must be at least 1.")
 
-    settings = {
-        "num_games": num_games,
-        "max_plies": max_plies,
-        "target_score": target_score,
-    }
-
-    run_folder = create_run_folder(settings)
-    print("Saving run to:", run_folder)
-
     agents = {
         "A": PolicyAgent(),
         "B": PolicyAgent(),
     }
+
+    source_folder = None
+    
+    if source_run is not None:
+        source_folder = Path(source_run).resolve()
+
+        for name, agent in agents.items():
+            agent.load(source_folder / f"agent_{name}.pt")
+
+    settings = {
+        "num_games": num_games,
+        "max_plies": max_plies,
+        "target_score": target_score,
+        "source_run": (
+            str(source_folder)
+            if source_folder is not None
+            else None
+        ),
+    }
+
+    run_folder = create_run_folder(settings)
+    print("Saving run to:", run_folder)
 
     for name, agent in agents.items():
         agent.save(run_folder / f"agent_{name}.pt")
