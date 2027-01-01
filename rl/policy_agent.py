@@ -1,4 +1,5 @@
 import torch
+from pathlib import Path
 from torch.distributions import Categorical
 from rl.encoding import encode_action
 from rl.policy_network import PolicyNetwork
@@ -79,3 +80,15 @@ class PolicyAgent:
 
         self.optimizer.step()
         return loss.item()
+
+    def save(self, path):
+        path = Path(path)
+        temporary_path = path.with_suffix(path.suffix + ".tmp")
+
+        checkpoint = {
+            "policy": self.policy.state_dict(),
+            "optimizer": self.optimizer.state_dict(),
+        }
+
+        torch.save(checkpoint, temporary_path)
+        temporary_path.replace(path)

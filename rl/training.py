@@ -36,6 +36,9 @@ def run_training(num_games=1000, max_plies=256, target_score=100):
         "B": PolicyAgent(),
     }
 
+    for name, agent in agents.items():
+        agent.save(run_folder / f"agent_{name}.pt")
+
     updates = {"A": 0, "B": 0}
     scores = {"A": 0.0, "B": 0.0}
     
@@ -119,20 +122,8 @@ def run_training(num_games=1000, max_plies=256, target_score=100):
 
         append_event(run_folder, game_event)
 
-        summary = {
-            "games_played": len(games),
-            "scores": scores.copy(),
-            "updates": updates.copy(),
-            "stop_reason": stop_reason,
-            "target_score": target_score,
-        }
-
-        save_summary(run_folder, summary)
-
-        append_event(run_folder, {
-            "event": "run_end",
-            "summary": summary,
-        })
+        for name, agent in agents.items():
+            agent.save(run_folder / f"agent_{name}.pt")
 
         print(
             f"Game {game_number}: {result['reason']} "
@@ -143,6 +134,21 @@ def run_training(num_games=1000, max_plies=256, target_score=100):
         if max(scores.values()) >= target_score:
             stop_reason = "target_reached"
             break
+
+    summary = {
+        "games_played": len(games),
+        "scores": scores.copy(),
+        "updates": updates.copy(),
+        "stop_reason": stop_reason,
+        "target_score": target_score,
+    }
+
+    save_summary(run_folder, summary)
+
+    append_event(run_folder, {
+        "event": "run_end",
+        "summary": summary,
+    })
 
     return {
         "agents": agents,
