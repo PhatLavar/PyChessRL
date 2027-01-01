@@ -3,14 +3,11 @@ from rl.policy_agent import PolicyAgent
 from rl.encoding import encode_observation
 
 
-def play_game(max_plies=256):
+def play_game(white_agent, black_agent, max_plies=256):
     if max_plies < 1:
         raise ValueError("max_plies must be at least 1.")
 
     env = ChessEnvironment()
-    white_agent = PolicyAgent()
-    black_agent = PolicyAgent()
-
     plies = 0
     trajectory = []
 
@@ -56,4 +53,11 @@ def play_game(max_plies=256):
     }
 
 if __name__ == "__main__":
-    print(play_game())
+    agent_a = PolicyAgent()
+    agent_b = PolicyAgent()
+
+    result = play_game(agent_a, agent_b)
+
+    print("Plies:", result["plies"])
+    print("Reason:", result["reason"])
+    print("Winner:", result["winner"])
