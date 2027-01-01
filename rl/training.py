@@ -1,5 +1,6 @@
 from rl.policy_agent import PolicyAgent
 from rl.self_play import train_game
+from rl.run_record import create_run_folder
 
 
 def tournament_points(result):
@@ -18,6 +19,17 @@ def run_training(num_games=1000, max_plies=256, target_score=100):
         raise ValueError("num_games must be at least 1.")
     if target_score <= 0:
         raise ValueError("target_score must be greater than zero.")
+    if max_plies < 1:
+        raise ValueError("max_plies must be at least 1.")
+
+    settings = {
+        "num_games": num_games,
+        "max_plies": max_plies,
+        "target_score": target_score,
+    }
+
+    run_folder = create_run_folder(settings)
+    print("Saving run to:", run_folder)
 
     agents = {
         "A": PolicyAgent(),
@@ -87,6 +99,7 @@ def run_training(num_games=1000, max_plies=256, target_score=100):
         "scores": scores,
         "stop_reason": stop_reason,
         "target_score": target_score,
+        "run_folder": str(run_folder),
     }
 
 
